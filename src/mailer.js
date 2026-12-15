@@ -9,13 +9,20 @@ function getTransporter() {
   return transporter;
 }
 
+// Links get https:// so they are clickable in Outlook and company mail too, not only in Gmail.
+const url = (u) => (/^https?:\/\//i.test(u) ? u : `https://${u}`);
+
 function signature(cv) {
-  const links = [
-    cv.portfolio && `Portfolio: ${cv.portfolio}`,
-    cv.github && `GitHub: ${cv.github}`,
-    cv.linkedin && `LinkedIn: ${cv.linkedin}`,
-  ].filter(Boolean).join('\n');
-  return `\n\nBest regards,\n${cv.name}\n${cv.phone}\n${cv.email}\n${links}`;
+  const lines = [
+    cv.name,
+    cv.signatureTitle || cv.title,
+    cv.phone,
+    cv.email,
+    cv.portfolio && `Portfolio: ${url(cv.portfolio)}`,
+    cv.github && `GitHub: ${url(cv.github)}`,
+    cv.linkedin && `LinkedIn: ${url(cv.linkedin)}`,
+  ].filter(Boolean);
+  return `\n\nBest regards,\n${lines.join('\n')}`;
 }
 
 const isNetworkError = (e) => /ENETUNREACH|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|EHOSTUNREACH|ESOCKET|Connection timeout/i.test(`${e && e.code} ${e && e.message}`);
