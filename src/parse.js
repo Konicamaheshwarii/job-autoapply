@@ -38,7 +38,7 @@ function findTitle(lines) {
   const labelled = lines.map((l) => l.match(/^(?:job\s*title|position|role|designation|opening)\s*[:\-–]\s*(.+)$/i)).find(Boolean);
   let t = labelled ? labelled[1] : lines.find((l) => ROLE_WORD.test(l));
   if (!t) return null;
-  t = t.replace(/^.*?\b(?:hiring|opening|looking for|vacancy)\b(?:\s*(?:for\b|an?\b|:|\||-|–))*\s*/i, '')
+  t = t.replace(/^.*?\b(?:hiring|opening|looking for|vacancy)\b(?:\s*(?:for\b|an?\b|now\b|immediately\b|urgently\b|:|\||-|–))*\s*/i, '')
     .replace(/^(?:urgent(?:ly)?\s+)?(?:need(?:ed)?|required|wanted)\b\s*(?:an?\b)?\s*/i, '') // "We're Hiring: X" -> "X"
     .replace(/^(?:an?|the)\s+/i, '')
     .split(/\s[|–—]\s|\s-\s|\s@\s|\(|📍/)[0]
