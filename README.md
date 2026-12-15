@@ -45,6 +45,7 @@ flowchart LR
 | [`src/ai.js`](src/ai.js) | Provider-agnostic JSON LLM client with fallback chain |
 | [`src/tailor.js`](src/tailor.js) / [`src/tailor-rules.js`](src/tailor-rules.js) | LLM tailoring with sanitizing, plus a rules-only fallback |
 | [`src/pdf.js`](src/pdf.js) | HTML → single-column ATS PDF |
+| [`src/portals.js`](src/portals.js) | MNC career portals (Workday, Greenhouse, Lever, SmartRecruiters) from [`config/companies.json`](config/companies.json), filtered to your cities; matches come to you with a tailored CV and the Apply link (`npm run portals-check` to test) |
 | [`src/mailer.js`](src/mailer.js) / [`src/store.js`](src/store.js) | Gmail sending, application history and daily caps |
 
 ## Setup

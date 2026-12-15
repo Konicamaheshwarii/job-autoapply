@@ -10,7 +10,8 @@
     "try": "node src/try-job.js",
     "linkedin-login": "node scripts/linkedin-login.js",
     "telegram-login": "node scripts/telegram-login.js",
-    "postinstall": "node scripts/apply-patches.js"
+    "postinstall": "node scripts/apply-patches.js",
+    "portals-check": "node scripts/portals-check.js"
   },
   "dependencies": {
     "dotenv": "^17.2.3",

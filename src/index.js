@@ -523,6 +523,9 @@ if (jsearch.key) {
   require('./jsearch').startJSearch({ log, onPost: (post) => enqueue(post, () => handleLinkedIn(post)) });
 }
 
+// Career portals of the MNCs in config/companies.json: jobs in your cities come to you with a tailored CV and the Apply link
+require('./portals').startPortals({ log, isSeen, onPost: (post) => enqueue(post, () => handleLinkedIn(post)) });
+
 if (telegram.apiId && telegram.channels.length) {
   require('./telegram').startTelegram({ log, onPost: (post) => enqueue(post, () => handleLinkedIn(post)) })
     .catch((e) => log(`Telegram failed: ${e.message}`));

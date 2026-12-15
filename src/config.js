@@ -89,6 +89,21 @@ module.exports = {
     maxAgeHours: num(process.env.JSEARCH_MAX_AGE_HOURS, 48),
     country: process.env.JSEARCH_COUNTRY || 'in',
   },
+  // Career portals of the companies in config/companies.json (Workday, Greenhouse, Lever, SmartRecruiters feeds)
+  portals: {
+    enabled: bool(process.env.PORTALS_ENABLED, true),
+    // A job counts when its location contains one of these (lower case)
+    cities: (process.env.PORTAL_CITIES || 'bengaluru,bangalore,mumbai,navi mumbai,thane,pune').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+    // Workday search words (Workday searches the whole job text, so "angular" finds "Software Engineer" jobs that need Angular)
+    workdaySearches: (process.env.PORTAL_WORKDAY_SEARCHES || 'angular|front end developer').split('|').map((s) => s.trim()).filter(Boolean),
+    // Pause between Workday requests: Workday limits how fast its job feed may be read
+    workdayDelayMs: num(process.env.PORTAL_WORKDAY_DELAY_MS, 4000),
+    everyHours: num(process.env.PORTALS_EVERY_HOURS, 6),
+    fromHour: num(process.env.PORTALS_FROM_HOUR, 9),
+    toHour: num(process.env.PORTALS_TO_HOUR, 21),
+    // Skip jobs posted longer ago than this
+    maxAgeDays: num(process.env.PORTALS_MAX_AGE_DAYS, 14),
+  },
   // Details recruiters always ask for. The auto-reply only runs when current CTC, expected CTC and notice period are set.
   candidate: {
     currentCtc: process.env.CANDIDATE_CURRENT_CTC || '',
