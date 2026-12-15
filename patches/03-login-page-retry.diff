@@ -1,0 +1,47 @@
+diff --git a/src/Client.js b/src/Client.js
+index 62de539..46f6806 100644
+--- a/src/Client.js
++++ b/src/Client.js
+@@ -118,17 +118,32 @@ class Client extends EventEmitter {
+         this._injectAbort = abort;
+ 
+         try {
+-            const authTimeout = this.options.authTimeoutMs || 30000;
+-            await this.pupPage
+-                .waitForFunction('window.Debug?.VERSION != undefined', {
+-                    timeout: authTimeout,
+-                    signal: abort.signal,
+-                })
+-                .catch((err) => {
+-                    if (abort.signal.aborted) throw err;
+-                    throw 'auth timeout';
+-                });
++            const authTimeout = this.options.authTimeoutMs || 60000;
++            // Debug.VERSION can appear before WAWebSocketModel is loaded; wait for both.
++            const start = Date.now();
++            let ready = false;
++            while (Date.now() - start < authTimeout) {
++                if (abort.signal.aborted) return;
++                ready = await this.pupPage
++                    .evaluate('(() => { try { return window.Debug?.VERSION != undefined && !!window.require("WAWebSocketModel")?.Socket; } catch (e) { return false; } })()')
++                    .catch(() => false);
++                if (ready) break;
++                // WhatsApp sometimes serves a new /login/ page where these modules never load; reload the classic page.
++                if (Date.now() - (this._lastNavAt || start) > 8000 && String(this.pupPage.url()).includes('/login')) {
++                    this._lastNavAt = Date.now();
++                    // The /login/ choice sticks via site data; the page is only shown when not logged in, so clearing it is safe.
++                    try {
++                        const cdp = await this.pupPage.createCDPSession();
++                        await cdp.send('Storage.clearDataForOrigin', { origin: 'https://web.whatsapp.com', storageTypes: 'all' });
++                        await cdp.send('Network.clearBrowserCookies');
++                        await cdp.detach();
++                    } catch (e) { /* best effort */ }
++                    await this.pupPage.goto(WhatsWebURL, { waitUntil: 'load', timeout: 0, referer: 'https://whatsapp.com/' }).catch(() => {});
++                }
++                await new Promise((r) => setTimeout(r, 200));
++            }
+             if (abort.signal.aborted) return;
++            if (!ready) throw 'auth timeout';
+             await this.setDeviceName(
+                 this.options.deviceName,
+                 this.options.browserName,
