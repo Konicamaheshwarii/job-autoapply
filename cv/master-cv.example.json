@@ -21,15 +21,19 @@
       "RxJS",
       "NgRx"
     ],
-    "Backend & Cloud": [
+    "Backend": [
       "Node.js",
       "REST APIs",
       "JWT Authentication"
     ],
-    "DevOps & Tools": [
+    "Cloud & DevOps": [
+      "Microsoft Azure",
+      "Azure DevOps (Boards, Repos, CI/CD Pipelines)",
+      "CI/CD (GitHub Actions)"
+    ],
+    "Tools & Testing": [
       "Git",
       "GitHub",
-      "CI/CD (GitHub Actions)",
       "Angular CLI",
       "Agentic AI"
     ],
