@@ -36,7 +36,7 @@ async function findReplies(days, appliedEmails) {
           continue;
         }
         const dom = from.split('@')[1];
-        const isReply = /^(re|fwd?):/i.test(subject) && /Application for/i.test(subject);
+        const isReply = /^(re|fwd?):/i.test(subject) && /Application(?: for|:)/i.test(subject);
         const fromCompany = sent.has(from) || (domains.has(dom) && !FREE.test(dom)) || isReply;
         if (!fromCompany) continue;
         const noReply = /no-?reply|donotreply|notification/.test(from);

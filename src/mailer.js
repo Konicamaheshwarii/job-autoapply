@@ -9,21 +9,34 @@ function getTransporter() {
   return transporter;
 }
 
-// Links get https:// so they are clickable in Outlook and company mail too, not only in Gmail.
 const url = (u) => (/^https?:\/\//i.test(u) ? u : `https://${u}`);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// Short footer: name, title, one contact line. The email address is the sender already; GitHub is on the portfolio.
 function signature(cv) {
-  const lines = [
-    cv.name,
-    cv.signatureTitle || cv.title,
-    cv.phone,
-    cv.email,
-    cv.portfolio && `Portfolio: ${url(cv.portfolio)}`,
-    cv.github && `GitHub: ${url(cv.github)}`,
-    cv.linkedin && `LinkedIn: ${url(cv.linkedin)}`,
-  ].filter(Boolean);
-  return `\n\nBest regards,\n${lines.join('\n')}`;
+  const contact = [cv.phone, cv.linkedin, cv.portfolio].filter(Boolean).join(' | ');
+  return `\n\nBest regards,\n${[cv.name, cv.signatureTitle || cv.title, contact].filter(Boolean).join('\n')}`;
 }
+
+function signatureHtml(cv) {
+  const links = [cv.linkedin && ['LinkedIn', cv.linkedin], cv.portfolio && ['Portfolio', cv.portfolio]]
+    .filter(Boolean).map(([label, u]) => `<a href="${esc(url(u))}">${label}</a>`);
+  const contact = [cv.phone && esc(cv.phone), ...links].filter(Boolean).join(' &middot; ');
+  return `<p>Best regards,<br><strong>${esc(cv.name)}</strong><br>${esc(cv.signatureTitle || cv.title || '')}<br>${contact}</p>`;
+}
+
+/** Plain-text body -> simple HTML: blank lines split paragraphs, "- " lines become a list. Looks like a normal email. */
+function bodyHtml(body) {
+  return String(body).trim().split(/\n\s*\n/).map((block) => {
+    const lines = block.split('\n');
+    const items = lines.filter((l) => /^\s*[-•]\s+/.test(l));
+    if (!items.length) return `<p>${lines.map(esc).join('<br>')}</p>`;
+    const head = lines.filter((l) => !/^\s*[-•]\s+/.test(l));
+    return `${head.length ? `<p>${head.map(esc).join('<br>')}</p>` : ''}<ul>${items.map((l) => `<li>${esc(l.replace(/^\s*[-•]\s+/, ''))}</li>`).join('')}</ul>`;
+  }).join('');
+}
+
+const html = (body, cv) => `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:1.5;color:#222">${bodyHtml(body)}${signatureHtml(cv)}</div>`;
 
 const isNetworkError = (e) => /ENETUNREACH|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|EHOSTUNREACH|ESOCKET|Connection timeout/i.test(`${e && e.code} ${e && e.message}`);
 
@@ -47,6 +60,7 @@ async function sendOnce({ to, subject, body, cv, pdfPath, pdfName }) {
     to,
     subject,
     text: body + signature(cv),
+    html: html(body, cv),
     attachments: [{ filename: pdfName, path: pdfPath, contentType: 'application/pdf' }],
   });
 }
@@ -64,6 +78,7 @@ async function sendEmail({ to, subject, body, cv, pdfPath, pdfName, inReplyTo })
         to,
         subject,
         text: body + signature(cv),
+        html: html(body, cv),
         ...(inReplyTo ? { inReplyTo, references: inReplyTo } : {}),
         attachments: pdfPath ? [{ filename: pdfName || 'CV.pdf', path: pdfPath, contentType: 'application/pdf' }] : [],
       });

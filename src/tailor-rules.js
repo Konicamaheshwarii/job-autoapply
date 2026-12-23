@@ -24,6 +24,10 @@ function wantsModernAngular(job) {
   return /angular\s*v?(1[6-9]|[2-9]\d)\b/i.test(text);
 }
 
+// Job-matched skills the email's two fixed lines don't already name (those cover Angular, RxJS, NgRx, Node.js, SSR, CI/CD...).
+const IN_EMAIL = /^(?:html5?|css3?|scss|javascript|angular|angular signals|signals|standalone components|rxjs|ngrx|node\.?js|nestjs|rest apis?|ssr|server-side rendering.*|ci\/cd.*|github actions|azure devops.*|github|git)$/i;
+const extraMatch = (top) => top.filter((s) => !IN_EMAIL.test(String(s).replace(/\s*\(.*\)$/, '').trim())).slice(0, 4);
+
 const listJoin =(a) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 
 // Offer an in-person interview only when the job is in the candidate's own city.
@@ -86,22 +90,20 @@ function ruleTailor(cv, job) {
     fitReason: 'rule-based match (no AI used)',
     roleMatch: true,
     cv: { ...cv, title, summary, skills, experience: exp, projects },
-    // Recruiters filter on the subject: role + years + name up front.
-    emailSubject: `Application for ${role} | ${cv.totalExperienceYears} Yrs Exp | ${cv.name}`,
-    // Medium length: who I am, three short highlights (the last one matched to this job), how to see my work.
+    // Recruiters filter on the subject: role, name and experience up front.
+    emailSubject: `Application: ${role} | ${cv.name} | ${cv.totalExperienceYears} yrs`,
+    // Short and senior: who I am, what I have delivered (only facts from the CV), the job-specific match, next step.
     emailBody: [
       'Dear Hiring Team,',
       '',
-      `I am writing to apply for the ${role} position${at}. I am a ${current.role} at ${current.company} with ${cv.totalExperienceYears} years of experience building scalable web applications with ${strengths}.`,
+      `I would like to be considered for the ${role} role${at}. I am a ${current.role} at ${current.company} with ${cv.totalExperienceYears} years of experience building and shipping production Angular applications.`,
       '',
-      'A few highlights:',
-      `- Built and maintained production Angular apps such as ThriveHealth (healthcare staffing) and Sketchplay (sports tournaments), with REST API integration, server-side rendering and CI/CD.`,
-      `- I build AI-powered features: voice assistants and LLM apps such as RAG document chat and an AI interview coach, with live demos on my GitHub.`,
-      top.length
-        ? `- Hands-on with ${listJoin(top.slice(0, 5))}, which match what you are looking for.`
-        : '- Comfortable owning a feature end to end, from UI and APIs to testing and deployment.',
+      'What I would bring:',
+      '- Modern Angular (v17-21: Signals, standalone components, RxJS, NgRx) on client platforms including ThriveHealth, Proveera Exports and Sketchplay',
+      '- Ownership beyond the UI: REST API design in Node.js/NestJS, server-side rendering for performance and SEO, and CI/CD with GitHub Actions and Azure DevOps',
+      ...(extraMatch(top).length ? [`- Hands-on experience with ${listJoin(extraMatch(top))}, as listed in your requirements`] : []),
       '',
-      `My CV is attached${cv.portfolio ? `, and you can see my projects at ${cv.portfolio}` : ''}.${immediate ? ' I am an immediate joiner and' : ' I am'} available for ${interviewOffer(cv, job)} at your convenience.`,
+      `My CV is attached. ${immediate ? 'I can join immediately and would' : 'I would'} welcome ${interviewOffer(cv, job)} at a time that suits you.`,
     ].join('\n'),
     whatsappMessage:
 `Hello, I'm ${cv.name}, a ${current.role} with ${cv.totalExperienceYears} years of experience (${strengths})${immediate ? ', available to join immediately' : ''}. I'd like to apply for the ${role} role${at}. My CV is attached${cv.portfolio ? ` and my work is at ${cv.portfolio}` : ''}. Thank you!`,
