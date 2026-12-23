@@ -14,6 +14,25 @@ const store = require('./store');
 const { findCompanyEmail, findEmailOnJobPage, siteOf } = require('./company-email');
 
 const masterCv = () => JSON.parse(fs.readFileSync(paths.masterCv, 'utf8'));
+
+// Where a job is: the parsed location, or the "Location:" / 📍 line of the post.
+const INDIA = /\bindia\b|bengaluru|bangalore|mumbai|pune|hyderabad|chennai|delhi|ncr|noida|gurgaon|gurugram|ahmedabad|gandhinagar|vadodara|baroda|surat|rajkot|kolkata|jaipur|indore|nagpur|kochi|cochin|trivandrum|thiruvananthapuram|coimbatore|chandigarh|mohali|bhubaneswar|lucknow|thane|nashik|mysore|mysuru|visakhapatnam|vizag|goa|bhopal/i;
+const ABROAD = /\b(?:usa|u\.s\.a?|united states|america|canada|uk|u\.k|united kingdom|england|london|ireland|germany|netherlands|france|europe|australia|new zealand|singapore|malaysia|dubai|uae|abu dhabi|saudi|qatar|doha|kuwait|bahrain|oman|japan|washington,?\s*d\.?c|new york|california|texas|chicago|atlanta|seattle|boston|dallas|toronto|vancouver|ontario)\b/i;
+// US state codes after a comma, upper case only ("Tempe, AZ"), so lower-case words never match.
+const US_STATE = /,\s*(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\b/;
+function whereText(job) {
+  const raw = String(job.raw || '');
+  const line = (raw.match(/(?:📍|location[s]?\s*[:\-–])[^\n]{0,120}/i) || [''])[0];
+  return `${job.location || ''} ${line}`;
+}
+/** The foreign place a job is based in, or '' (India, or unknown). */
+function abroad(job) {
+  const w = whereText(job);
+  if (!w.trim() || INDIA.test(w)) return '';
+  const m = w.match(ABROAD) || w.match(US_STATE);
+  return m ? m[0].replace(/^,\s*/, '').trim() : '';
+}
+const isRemote = (job) => job.work_mode === 'remote' || /\bremote\b|work from home|\bwfh\b/i.test(whereText(job));
 const slug = (s) => String(s || '').replace(/[^a-z0-9]+/gi, '_').replace(/^_|_$/g, '').slice(0, 40);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const randomDelayMs = () => 1000 * (rules.minDelaySec + Math.random() * (rules.maxDelaySec - rules.minDelaySec));
@@ -75,6 +94,9 @@ async function processJob(job, { cv, cvText, io, log, notify }) {
   const skip = (reason, extra = {}) => ({ ...base, status: 'skipped', reason, ...extra });
 
   if (store.alreadyApplied(job)) return skip('already applied recently');
+
+  // Jobs based outside India only when they are remote: on-site roles abroad want local candidates with work rights.
+  if (abroad(job) && !isRemote(job)) return skip(`outside India and not remote (${abroad(job)})`);
 
   if (job.experience_min != null && job.experience_min > cv.totalExperienceYears + rules.experienceTolerance) {
     return skip(`needs ${job.experience_min}+ yrs`);

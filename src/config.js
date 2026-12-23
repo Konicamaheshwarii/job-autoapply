@@ -43,7 +43,7 @@ module.exports = {
     notifySkipped: bool(process.env.NOTIFY_SKIPPED, true),
     // Text posts must mention one of these to be sent to the AI (saves quota). Image posts always go to the AI.
     roleKeywords: (process.env.ROLE_KEYWORDS
-      || 'angular,front end,frontend,front-end,typescript,javascript,ui developer,ui engineer,mean stack,web developer,rxjs,ngrx')
+      || 'angular,front end,frontend,front-end,typescript,javascript,ui developer,ui engineer,mean stack,full stack,fullstack,full-stack,node.js,nodejs,nestjs,web developer,rxjs,ngrx')
       .split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
     // On start, check posts from today (since midnight) that arrived while the bot was off
     backfillToday: bool(process.env.BACKFILL_TODAY, true),

@@ -28,6 +28,12 @@ function wantsModernAngular(job) {
 const IN_EMAIL = /^(?:html5?|css3?|scss|javascript|angular|angular signals|signals|standalone components|rxjs|ngrx|node\.?js|nestjs|rest apis?|ssr|server-side rendering.*|ci\/cd.*|github actions|azure devops.*|github|git)$/i;
 const extraMatch = (top) => top.filter((s) => !IN_EMAIL.test(String(s).replace(/\s*\(.*\)$/, '').trim())).slice(0, 4);
 
+/** The job asks for backend work too (Node.js, NestJS, Express, APIs, full stack, MEAN). */
+function isFullStackJob(job) {
+  const t = [job.title, ...(job.keywords || []), ...(job.responsibilities || []), job.raw || job.summary || ''].join(' ');
+  return /full[\s-]?stack|\bmean\b|node\.?js|nestjs|express(?:\.js)?\b|back[\s-]?end|api development|microservices/i.test(t);
+}
+
 const listJoin =(a) => (a.length <= 1 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 
 // Offer an in-person interview only when the job is in the candidate's own city.
@@ -62,14 +68,16 @@ function ruleTailor(cv, job) {
   };
   for (const s of cv.extraKnownSkills || []) if (jobWants(s) && !listed.has(canonical(s))) skills[catFor(s)].push(s);
 
+  // Full-stack or Angular positioning, from the job description: Node/NestJS/backend/full stack/MEAN -> full stack.
+  const fullStack = isFullStackJob(job);
   const titleOk = job.title && job.title.length <= 50
-    && /angular|front[\s-]?end|\bui\b|web|javascript|typescript|software/i.test(job.title)
-    && !/senior|\bsr\b|lead|architect|manager|principal|java(?!script)|\.net|react|php|python/i.test(job.title);
-  const title = titleOk ? job.title.replace(/\s+/g, ' ').trim() : cv.title;
+    && /angular|front[\s-]?end|\bui\b|web|javascript|typescript|software|full[\s-]?stack/i.test(job.title)
+    && !/lead|architect|manager|principal|java(?!script)|\.net|react|php|python|mean|mern/i.test(job.title);
+  const fallbackTitle = fullStack ? cv.title : cv.titleAngular || cv.title;
+  const title = titleOk ? job.title.replace(/\s+/g, ' ').trim() : fallbackTitle;
 
-  const summary = top.length
-    ? `${cv.summary} Core strengths include ${listJoin(top)}.`
-    : cv.summary;
+  // The skills list already carries the job's keywords; the summary only switches between the two versions.
+  const summary = fullStack ? cv.summary : cv.summaryAngular || cv.summary;
 
   const exp = cv.experience.map((e) => ({ ...e, bullets: byRelevance(e.bullets, (b) => b, kw) }));
   const projects = byRelevance(cv.projects, (p) => [p.name, ...p.bullets].join(' '), kw)
@@ -96,7 +104,7 @@ function ruleTailor(cv, job) {
     emailBody: [
       'Dear Hiring Team,',
       '',
-      `I would like to be considered for the ${role} role${at}. I am a ${current.role} at ${current.company} with ${cv.totalExperienceYears} years of experience building and shipping production Angular applications.`,
+      `I would like to be considered for the ${role} role${at}. I am a ${current.role} at ${current.company} with ${cv.totalExperienceYears} years of experience ${fullStack ? 'building full-stack web applications with Angular and Node.js/NestJS' : 'building and shipping production Angular applications'}.`,
       '',
       'What I would bring:',
       '- Modern Angular (v17-21: Signals, standalone components, RxJS, NgRx) on client platforms including ThriveHealth, Proveera Exports and Sketchplay',
@@ -110,4 +118,4 @@ function ruleTailor(cv, job) {
   };
 }
 
-module.exports = { ruleTailor, wantsModernAngular, interviewOffer };
+module.exports = { isFullStackJob, ruleTailor, wantsModernAngular, interviewOffer };

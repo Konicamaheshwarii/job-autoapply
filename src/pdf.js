@@ -10,9 +10,9 @@ function html(cv) {
 
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(cv.name)} - Resume</title>
 <style>
-  @page { size: A4; margin: 14mm 15mm; }
+  @page { size: A4; margin: 12mm 14mm; }
   * { box-sizing: border-box; }
-  body { font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.32; color: #111; margin: 0; }
+  body { font-family: Calibri, Arial, Helvetica, sans-serif; font-size: 10.5pt; line-height: 1.28; color: #111; margin: 0; }
   h1 { font-size: 19pt; margin: 0; text-align: center; letter-spacing: .5px; }
   .headline { text-align: center; font-size: 11.5pt; font-weight: bold; margin: 2px 0 3px; }
   .contact { text-align: center; font-size: 10pt; margin-bottom: 4px; }
